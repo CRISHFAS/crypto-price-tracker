@@ -131,3 +131,9 @@ Cada entrada sigue el formato síntoma, causa, solución y prevención. Lo que n
 - **Causa:** el test de contexto arrancaba la aplicación contra `localhost:9092`.
 - **Solución:** un Kafka efímero con Testcontainers y `@ServiceConnection`.
 - **Prevención:** los tests de integración nunca usan el broker de desarrollo; se comprobó con los offsets.
+
+## 23. El bloqueo con `iptables` no se retiraba solo al terminar
+- **Síntoma:** tras `sleep 150` no apareció «reglas quitadas» y las reglas `DROP` siguieron puestas hasta quitarlas a mano.
+- **Causa:** el `trap ... EXIT` se registró en la shell interactiva, y esa solo lo dispara al cerrarse, no al terminar el comando (explicación plausible, sin verificar).
+- **Solución:** `quitar` explícito al final; para retirada automática real, envolver todo en `bash -c '...'` (sin probar).
+- **Prevención:** tras cualquier bloqueo, comprobar `sudo iptables -L INPUT -n | wc -l` y `OUTPUT` (esperado: 2 líneas cada una); se comprobó, no quedó ninguna regla.
