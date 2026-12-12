@@ -108,4 +108,10 @@ Cada decisión indica qué se eligió, qué alternativas había, por qué y qué
 - **Decisión:** un cliente WebSocket del JDK que reconecta con una espera que se duplica hasta 60 s, un vigilante que fuerza la reconexión tras 60 s sin mensajes y un contador de intentos que se reinicia con el primer ticker válido; sin limitar el ritmo.
 - **Alternativas:** un `ping` periódico y limitar el ritmo por símbolo.
 - **Motivo:** el formato del `ping` no se verificó, y un silencio de 60 s con BTC operando indica una conexión muerta; el ritmo medido fue de unos 88 mensajes por minuto, con el procesador al día (lag de 0 a 1).
-- **Consecuencias:** no se ha probado reconectar con una conexión viva que se rompe (con una dirección inválida sí se comprobó la espera hasta el tope), y el ritmo es una muestra de un minuto.
+- **Consecuencias:** la reconexión con una conexión viva que se rompe se probó el 11 y el 12/12/2026 con `iptables` (`DROP` y `REJECT`; ver las entradas 23 y 24 de TROUBLESHOOTING.md y la decisión 19), y el ritmo es una muestra de un minuto.
+
+## 19. Alcance del vigilante de silencio
+- **Decisión:** se mantiene el vigilante como está: comprueba cada 10 s y fuerza la reconexión si hace más de 60 s que no llega **ningún texto** por la conexión; cualquier mensaje, también un latido, reinicia el reloj.
+- **Alternativas:** bajar el límite (por ejemplo a 10 o 15 s) y un segundo vigilante que mida el tiempo desde el último **precio**.
+- **Motivo:** en una muestra de 15 s del 12/12/2026, Kraken envió un `heartbeat` cada ~1 s, también entre actualizaciones de precio (la documentación dice que solo los envía cuando no hay otras actualizaciones, y eso no coincide con lo medido); el mayor hueco entre mensajes de cualquier tipo fue de ~1 s y el mayor entre precios, de ~3 s. El vigilante detecta una conexión muerta, no una suscripción muda (deducción del código, sin observar). Un segundo vigilante exigiría poder inyectar el reloj: hoy llama a `System.nanoTime()` y no tiene tests.
+- **Consecuencias:** si Kraken dejara la conexión viva sin enviar precios, el cliente no reconectaría (no se ha visto que ocurra). La detección tarda entre 60 y unos 70 s (observado: unos 62 s tras poner el bloqueo, el 11/12/2026). Si se cambia el vigilante, habrá que probarlo con un reloj inyectable.
