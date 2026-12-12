@@ -65,4 +65,4 @@ Spring Boot enlaza las variables de entorno con las propiedades (`APP_KRAKEN_ENA
 
 ## Pruebas
 
-46 pruebas: 42 unitarias (analizador de precios 13, analizador de Kraken 13, espera de reconexión 6, acumulador de mensajes 5 y cliente de Kraken 5) y 4 de integración con un Kafka efímero de Testcontainers (contexto, flujo completo y dos de fallos). El CI las ejecuta en cada push.
+54 pruebas: 50 unitarias (analizador de precios 13, analizador de Kraken 13, espera de reconexión 6, acumulador de mensajes 5, cliente de Kraken 5 y errores de conexión 8) y 4 de integración con un Kafka efímero de Testcontainers (contexto, flujo completo y dos de fallos). El CI las ejecuta en cada push.
