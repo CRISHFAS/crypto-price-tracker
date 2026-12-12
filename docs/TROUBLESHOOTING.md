@@ -135,5 +135,11 @@ Cada entrada sigue el formato síntoma, causa, solución y prevención. Lo que n
 ## 23. El bloqueo con `iptables` no se retiraba solo al terminar
 - **Síntoma:** tras `sleep 150` no apareció «reglas quitadas» y las reglas `DROP` siguieron puestas hasta quitarlas a mano.
 - **Causa:** el `trap ... EXIT` se registró en la shell interactiva, y esa solo lo dispara al cerrarse, no al terminar el comando (explicación plausible, sin verificar).
-- **Solución:** `quitar` explícito al final; para retirada automática real, envolver todo en `bash -c '...'` (sin probar).
+- **Solución:** `quitar` explícito al final; para retirada automática real, envolver todo en `bash -c '...'` (probado el 12/12/2026: retirada a los 75 s, sin intervención).
 - **Prevención:** tras cualquier bloqueo, comprobar `sudo iptables -L INPUT -n | wc -l` y `OUTPUT` (esperado: 2 líneas cada una); se comprobó, no quedó ninguna regla.
+
+## 24. `ConnectException` aparece sin motivo en el log
+- **Síntoma:** con la conexión rechazada, el log dice `no se pudo conectar: java.util.concurrent.CompletionException: java.net.ConnectException`, sin texto que explique el motivo.
+- **Causa:** `KrakenPriceFeed` registra `error.toString()` y esa excepción llegó sin mensaje; se vio en vivo con `iptables ... -j REJECT` hacia las IPs de `ws.kraken.com`.
+- **Solución:** pendiente; idea sin probar: registrar también la causa original (`getCause()`).
+- **Prevención:** probar los fallos de red con `DROP` (tiempo agotado, 15 s) y con `REJECT` (rechazo inmediato, 70 ms): cada uno produce una excepción distinta.
