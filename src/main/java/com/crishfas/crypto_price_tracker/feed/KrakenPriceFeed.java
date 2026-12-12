@@ -127,7 +127,7 @@ public class KrakenPriceFeed {
                 .buildAsync(URI.create(url), new Connection(id))
                 .whenComplete((ws, error) -> {
                     if (error != null) {
-                        log.warn("[kraken] no se pudo conectar: {}", error.toString());
+                        log.warn("[kraken] no se pudo conectar: {}", ConnectionErrors.describe(error));
                         reconnect(id);
                     } else if (id == generation.get()) {
                         current = ws;

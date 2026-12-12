@@ -141,5 +141,5 @@ Cada entrada sigue el formato síntoma, causa, solución y prevención. Lo que n
 ## 24. `ConnectException` aparece sin motivo en el log
 - **Síntoma:** con la conexión rechazada, el log dice `no se pudo conectar: java.util.concurrent.CompletionException: java.net.ConnectException`, sin texto que explique el motivo.
 - **Causa:** `KrakenPriceFeed` registra `error.toString()` y esa excepción llegó sin mensaje; se vio en vivo con `iptables ... -j REJECT` hacia las IPs de `ws.kraken.com`.
-- **Solución:** pendiente; idea sin probar: registrar también la causa original (`getCause()`).
-- **Prevención:** probar los fallos de red con `DROP` (tiempo agotado, 15 s) y con `REJECT` (rechazo inmediato, 70 ms): cada uno produce una excepción distinta.
+- **Solución:** `ConnectionErrors.describe` quita los envoltorios y, si falta el mensaje, lo dice con una pista; `getCause()` no sirve: la cadena (`ConnectException`, `ClosedChannelException`) tampoco trae texto (sonda con `localhost:1`). Probado en vivo con `REJECT` el 12/12/2026 y con 8 tests mutados.
+- **Prevención:** probar los fallos de red con `DROP` (tiempo agotado, 15 s) y con `REJECT` (rechazo inmediato, entre 3 y 120 ms): cada uno produce una excepción distinta.
