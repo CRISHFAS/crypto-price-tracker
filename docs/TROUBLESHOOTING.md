@@ -74,11 +74,11 @@ Cada entrada sigue el formato síntoma, causa, solución y prevención. Lo que n
 - **Solución:** `docker compose up -d` y comprobar con `docker ps`.
 - **Prevención:** hacer la rutina de reanudación antes de arrancar la aplicación. El health no demuestra que haya broker.
 
-## 13. `docker compose down` borra los datos de Kafka
+## 13. `docker compose down` borra los datos de Kafka (resuelto el 13/12/2026)
 - **Síntoma:** tras `down` y `up -d` no quedaba ningún topic.
 - **Causa:** la imagen `apache/kafka` escribe en `/tmp/kraft-combined-logs`, y el volumen estaba montado en `/var/lib/kafka/data`, que quedó vacío. Antes sobrevivían a los reinicios del contenedor, probablemente en su capa de escritura (sin verificar), y `down` la elimina.
 - **Solución actual:** usar `docker compose stop` al cerrar. Los datos de desarrollo son regenerables.
-- **Arreglo pendiente:** declarar la configuración completa de la imagen, con `KAFKA_LOG_DIRS=/var/lib/kafka/data`, y probarlo con un volumen nuevo. Una variable de servidor sola no basta: el contenedor salió con `Missing required configuration "process.roles"`, porque la documentación de la imagen indica que cualquier configuración sobrescrita anula las de por defecto.
+- **Arreglo:** hecho el 13/12/2026 (decisión 20): `compose.yaml` declara la configuración completa del nodo y `KAFKA_LOG_DIRS=/var/lib/kafka/data`; tras `down` y `up -d` sobreviven los topics, los mensajes y los offsets de los tres grupos (comprobado con un volumen nuevo). Sin probar: la parada del codespace. Se mantiene `stop` al cerrar, por el código de salida 143.
 
 ## 14. Kafka queda en `Exited (255)` tras detener el codespace
 - **Síntoma:** el estado del contenedor era 255 al reanudar.
