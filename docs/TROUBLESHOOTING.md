@@ -78,7 +78,7 @@ Cada entrada sigue el formato síntoma, causa, solución y prevención. Lo que n
 - **Síntoma:** tras `down` y `up -d` no quedaba ningún topic.
 - **Causa:** la imagen `apache/kafka` escribe en `/tmp/kraft-combined-logs`, y el volumen estaba montado en `/var/lib/kafka/data`, que quedó vacío. Antes sobrevivían a los reinicios del contenedor, probablemente en su capa de escritura (sin verificar), y `down` la elimina.
 - **Solución actual:** usar `docker compose stop` al cerrar. Los datos de desarrollo son regenerables.
-- **Arreglo:** hecho el 13/12/2026 (decisión 20): `compose.yaml` declara la configuración completa del nodo y `KAFKA_LOG_DIRS=/var/lib/kafka/data`; tras `down` y `up -d` sobreviven los topics, los mensajes y los offsets de los tres grupos (comprobado con un volumen nuevo). Sin probar: la parada del codespace. Se mantiene `stop` al cerrar, por el código de salida 143.
+- **Arreglo:** hecho el 13/12/2026 (decisión 20): `compose.yaml` declara la configuración completa del nodo y `KAFKA_LOG_DIRS=/var/lib/kafka/data`; tras `down` y `up -d` sobreviven los topics, los mensajes y los offsets de los tres grupos (comprobado con un volumen nuevo). Comprobado el 15/12/2026 tras una parada del codespace de dos días: los offsets de los tres grupos seguían idénticos y la aplicación reanudó sin repetir mensajes. Se mantiene `stop` al cerrar, por el código de salida 143.
 
 ## 14. Kafka queda en `Exited (255)` tras detener el codespace
 - **Síntoma:** el estado del contenedor era 255 al reanudar.
