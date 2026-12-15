@@ -4,7 +4,7 @@
 
 Micro app de **arquitectura orientada a eventos** con Spring Boot y Apache Kafka. Un simulador publica precios de criptomonedas en un topic de Kafka; tres consumidores independientes los procesan: uno registra cada precio y aplica reintentos con **Dead Letter Topic**, otro los reenvía en vivo a un panel web mediante **Server-Sent Events**, y un tercero calcula la variación porcentual y la publica en un segundo topic, `prices.processed`.
 
-> **Estado:** en desarrollo. Funcionan el flujo completo, el panel en vivo, la tolerancia a fallos y el procesador de variaciones, con tests de integración (Testcontainers), CI en cada push y precios reales opcionales de Kraken. Pendiente: carpeta `docs/`, GIF del panel y despliegue.
+> **Estado:** en desarrollo. Funcionan el flujo completo, el panel en vivo, la tolerancia a fallos y el procesador de variaciones, con tests de integración (Testcontainers), CI en cada push y precios reales opcionales de Kraken. Pendiente: GIF del panel y despliegue.
 
 ## Arquitectura
 
@@ -57,7 +57,7 @@ APP_SIMULATOR_ENABLED=false APP_KRAKEN_ENABLED=true ./mvnw spring-boot:run
 - **Qué se publica:** el campo `last` de cada ticker, con la hora del propio dato. Se descartan los mensajes que no son tickers y los precios ausentes o no positivos. Solo se aceptan pares en USD.
 - **Resiliencia:** si la conexión falla, reconecta con una espera que se duplica (1 s, 2 s, 4 s... hasta un máximo de 60 s) y, si pasan 60 s sin ningún mensaje, fuerza la reconexión.
 - **Comprobado:** el precio de BTC que mostró la aplicación coincidió con el de la API REST de Kraken, y en una muestra de un minuto llegaron unos 88 mensajes (alrededor de 1,5 por segundo).
-- **Sin probar:** reconectar con una conexión viva que se rompe. Con una dirección inválida sí se comprobó la espera creciente hasta el tope.
+- **Probado:** reconectar con una conexión viva que se rompe, cortando el tráfico con `iptables` (con `DROP` y con `REJECT`): el silencio se detectó a los 62 s, la espera creciente se vio hasta el tope de 60 s y la aplicación se recuperó sola al volver la red. **Sin probar:** una conexión que sigue viva pero deja de enviar precios (decisión 19 de `docs/decisiones.md`).
 - **Datos de mercado:** antes de publicar una demo con precios reales hay que leer los términos de uso de Kraken.
 
 ## Tecnologías
