@@ -107,6 +107,7 @@ Las cabeceras `kafka_dlt-*` indican la excepción, el topic, la partición y el 
 - **Estado del procesador:** vive en memoria y se pierde al reiniciar. Tras un reinicio, el primer precio de cada símbolo sale con `previousPrice: null`, y un mensaje ya publicado puede reentregarse y salir otra vez con `previousPrice: null`. Conservarlo requeriría un almacén externo.
 - **Entrega al menos una vez:** el procesador no usa transacciones de Kafka, así que un fallo entre publicar y confirmar el offset puede duplicar un evento en `prices.processed`. Los consumidores posteriores deben deduplicar por `eventId`. Las transacciones darían exactamente una vez, pero el estado en memoria no es transaccional.
 - **Alcance del `eventId`:** detecta la reentrega del mismo mensaje, no un productor que envía el mismo dato dos veces (esos llevan offsets, y por tanto `eventId`, distintos).
+- **Hueco entre precios:** la variación se calcula contra el último precio confirmado del símbolo, aunque tenga minutos (por ejemplo, tras un corte del feed de Kraken). El evento lleva la hora del precio actual (`sourceTimestamp`) pero no la del anterior; ver la decisión 21 de `docs/decisiones.md`.
 
 ## Problemas encontrados
 
