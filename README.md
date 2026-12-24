@@ -4,7 +4,11 @@
 
 Micro app de **arquitectura orientada a eventos** con Spring Boot y Apache Kafka. Un simulador publica precios de criptomonedas en un topic de Kafka; tres consumidores independientes los procesan: uno registra cada precio y aplica reintentos con **Dead Letter Topic**, otro los reenvía en vivo a un panel web mediante **Server-Sent Events**, y un tercero calcula la variación porcentual y la publica en un segundo topic, `prices.processed`.
 
-> **Estado:** en desarrollo. Funcionan el flujo completo, el panel en vivo, la tolerancia a fallos y el procesador de variaciones, con tests de integración (Testcontainers), CI en cada push y precios reales opcionales de Kraken. Pendiente: GIF del panel y despliegue.
+> **Estado:** en desarrollo. Funcionan el flujo completo, el panel en vivo, la tolerancia a fallos y el procesador de variaciones, con tests de integración (Testcontainers), CI en cada push y precios reales opcionales de Kraken. Pendiente: despliegue.
+
+![Panel en vivo con las tarjetas de BTC, SOL y ETH](docs/img/panel.gif)
+
+*El panel con el simulador (precios simulados, no reales).*
 
 ## Arquitectura
 
